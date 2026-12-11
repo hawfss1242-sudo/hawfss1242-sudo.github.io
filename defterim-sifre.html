@@ -1,0 +1,13 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>Defterim – Yeni şifre</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:760px;margin:0 auto;padding:24px 18px 60px;color:#0f172a;line-height:1.6;background:#f8fafc}h1{color:#1d4ed8;font-size:26px}h2{font-size:18px;margin-top:28px}.card{background:#fff;border-radius:16px;padding:18px 20px;box-shadow:0 2px 10px rgba(15,23,42,.06);margin:16px 0}.btn{display:inline-block;background:#1d4ed8;color:#fff;border:0;border-radius:12px;padding:12px 18px;font-size:16px;font-weight:600;text-decoration:none;cursor:pointer;width:100%}input{width:100%;box-sizing:border-box;padding:12px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px;margin:6px 0 12px}.ok{color:#047857}.bad{color:#b91c1c}small{color:#64748b}</style></head><body>
+<h1>🔑 Defterim – Yeni şifre belirleyin</h1>
+<div class="card" id="f"><label>Yeni şifre (en az 6 karakter)</label><input type="password" id="p1" autocomplete="new-password"><label>Yeni şifre (tekrar)</label><input type="password" id="p2" autocomplete="new-password"><button class="btn" id="b">Şifreyi Kaydet</button><p id="m"></p></div>
+<script>
+var SB="https://jrvmltnuzorstnfqukdt.supabase.co",K="sb_publishable_96Bq_Y4mqLkbm3H_tPZL2w_cXTBQILo";
+var h=new URLSearchParams(location.hash.slice(1)),t=h.get("access_token"),m=document.getElementById("m");
+if(!t){m.innerHTML='<span class="bad">Bağlantı geçersiz veya süresi dolmuş. Uygulamada "Şifremi unuttum" ile yeni bağlantı isteyin.</span>';document.getElementById("b").disabled=true;}
+document.getElementById("b").onclick=function(){var a=document.getElementById("p1").value,b=document.getElementById("p2").value;
+ if(a.length<6){m.innerHTML='<span class="bad">Şifre en az 6 karakter olmalı.</span>';return;} if(a!==b){m.innerHTML='<span class="bad">Şifreler eşleşmiyor.</span>';return;}
+ fetch(SB+"/auth/v1/user",{method:"PUT",headers:{"apikey":K,"Authorization":"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify({password:a})})
+ .then(function(r){ if(r.ok){document.getElementById("f").innerHTML='<p class="ok"><b>✓ Şifreniz değiştirildi.</b> Defterim uygulamasına dönüp yeni şifrenizle giriş yapabilirsiniz.</p>';history.replaceState(null,"",location.pathname);} else r.json().then(function(j){m.innerHTML='<span class="bad">Kaydedilemedi: '+(j.msg||j.message||"bağlantının süresi dolmuş olabilir")+'</span>';}); })
+ .catch(function(){m.innerHTML='<span class="bad">Bağlantı hatası.</span>';});};
+</script></body></html>
