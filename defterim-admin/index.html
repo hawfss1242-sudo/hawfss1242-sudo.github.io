@@ -27,7 +27,11 @@ async function api(path,body,method){ const h={apikey:SB_KEY,"Content-Type":"app
 async function yenile(){ if(!S||!S.refresh_token) return false; const r=await api("/auth/v1/token?grant_type=refresh_token",{refresh_token:S.refresh_token}); if(r.ok){ S=r.data; sessionStorage.setItem("dadm",JSON.stringify(S)); return true; } return false; }
 function girisEkrani(m){ $("#app").innerHTML=`<div class="login card"><h1 style="margin:0 0 4px">📒 Defterim Yönetim</h1><div class="m">Yönetici hesabınızla giriş yapın.</div>
   <input id="em" type="email" placeholder="E-posta" autocomplete="username"><input id="pw" type="password" placeholder="Şifre" autocomplete="current-password">
-  <button style="width:100%;margin-top:12px" onclick="giris()">Giriş yap</button><div class="err">${esc(m||"")}</div></div>`; }
+  <button style="width:100%;margin-top:12px" onclick="giris()">Giriş yap</button>
+  <button class="s" style="width:100%;margin-top:8px" onclick="unuttum()">Şifremi unuttum</button><div class="err">${esc(m||"")}</div></div>`; }
+async function unuttum(){ const e=$("#em").value.trim(); if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){ girisEkrani("Önce e-posta adresinizi yazın, sonra Şifremi unuttum'a basın."); return; }
+  const r=await api("/auth/v1/recover?redirect_to="+encodeURIComponent("https://hawfss1242-sudo.github.io/defterim-sifre.html"),{email:e});
+  girisEkrani(r.ok?"Şifre yenileme bağlantısı "+e+" adresine gönderildi. Maildeki bağlantıdan yeni şifrenizi belirleyip buradan giriş yapın (gelen kutusu ve spam klasörüne bakın).":"Gönderilemedi, birkaç dakika sonra tekrar deneyin."); if(r.ok) setTimeout(()=>{ const x=$("#em"); if(x) x.value=e; },0); }
 async function giris(){ const r=await api("/auth/v1/token?grant_type=password",{email:$("#em").value.trim(),password:$("#pw").value});
   if(!r.ok){ girisEkrani("Giriş başarısız: e-posta veya şifre hatalı."); return; } S=r.data; sessionStorage.setItem("dadm",JSON.stringify(S)); yukle(); }
 function cikis(){ S=null; sessionStorage.removeItem("dadm"); girisEkrani(); }
