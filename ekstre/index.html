@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Hesap ekstresi · Defterim</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#f4f4f7;color:#1f2937}
+.band{background:linear-gradient(120deg,#7c3aed,#4c1d95);color:#fff;padding:22px 16px 110px;border-radius:0 0 28px 28px}
+.in{max-width:860px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.logo{display:flex;align-items:center;gap:9px;font-size:17px}.logo i{font-style:normal;width:30px;height:30px;border-radius:9px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center}
+.band small{display:block;margin-top:26px;opacity:.85;font-size:14px}.band h1{margin:6px 0 0;font-size:34px;letter-spacing:-.5px}
+.card{max-width:860px;margin:-86px auto 0;background:#fff;border-radius:22px;box-shadow:0 12px 40px rgba(30,20,70,.12);overflow:hidden}
+.hd{padding:22px 24px;border-bottom:1px solid #eef0f4}
+.hd .l{color:#6b7280;font-size:14px}.bk{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.amt{font-size:40px;font-weight:800;letter-spacing:-1px}.red{color:#dc2626}.grn{color:#059669}
+.pill{padding:6px 12px;border-radius:20px;font-weight:700;font-size:13px}.p-bad{background:#fee2e2;color:#dc2626}.p-ok{background:#dcfce7;color:#15803d}.p-n{background:#eef2ff;color:#4338ca}
+.live{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:13.5px;color:#6b7280;flex-wrap:wrap}.live b{background:#dcfce7;color:#15803d;padding:5px 11px;border-radius:20px}
+.gec{margin:14px 0 0;background:#fef2f2;border:1px solid #fecaca;border-radius:14px;padding:10px 14px;font-size:14px}.gec div{display:flex;justify-content:space-between;padding:4px 0}
+.row{display:grid;grid-template-columns:110px 1fr auto;gap:14px;align-items:center;padding:18px 24px;border-bottom:1px solid #eef0f4}.row:last-child{border:0}
+.d{color:#4b5563;font-size:14px}.t{font-weight:700;font-size:16px}.s{color:#4b5563;font-size:14px;margin-top:3px}
+.v{display:inline-block;margin-top:7px;background:#ffedd5;color:#c2410c;font-weight:700;font-size:12.5px;padding:3px 9px;border-radius:7px}
+.r{text-align:right}.r b{font-size:17px}.r div{color:#4b5563;font-size:13.5px;margin-top:3px}
+.note{max-width:640px;margin:22px auto;text-align:center;color:#6b7280;font-size:13.5px;line-height:1.6;padding:0 16px}
+.promo{max-width:520px;margin:10px auto 0;text-align:center;padding:0 16px}.promo h3{margin:0;font-size:20px}.promo p{margin:4px 0 14px;color:#6b7280}
+.promo a{display:inline-block;background:#111827;color:#fff;text-decoration:none;padding:11px 18px;border-radius:12px;font-weight:700}
+.iban{max-width:860px;margin:14px auto 0;background:#fff;border-radius:16px;padding:14px 20px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px}
+.ft{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin:26px 0 30px;font-size:13px}.ft a{color:#6b7280}
+.e{text-align:center;padding:50px 16px;color:#6b7280}
+@media(max-width:560px){.row{grid-template-columns:1fr auto;padding:14px 16px}.row .d{grid-column:1/-1;margin-bottom:-6px}.hd{padding:18px 16px}.amt{font-size:32px}.band h1{font-size:27px}}
+</style></head><body>
+<div class="band"><div class="in"><div class="top"><div class="logo"><i>📒</i>Defterim</div><div id="bugun"></div></div><small id="fad">Hesap ekstresi</small><h1 id="cad">&nbsp;</h1></div></div>
+<div class="card" id="app"><div class="e">Ekstre yükleniyor…</div></div>
+<div id="alt"></div>
+<script>
+const SB_URL="https://jrvmltnuzorstnfqukdt.supabase.co", SB_KEY="sb_publishable_96Bq_Y4mqLkbm3H_tPZL2w_cXTBQILo";
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const q=new URLSearchParams(location.search); const tok=q.get("token")||(location.hash.match(/t(?:oken)?=([A-Za-z0-9]{16,64})/)||[])[1];
+const AY=["Oca","Şub","Mar","Nis","May","Haz","Tem","Ağu","Eyl","Eki","Kas","Ara"], AYU=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+const kt=d=>{ const x=String(d||"").slice(0,10).split("-"); return x.length===3?`${+x[2]} ${AY[+x[1]-1]} ${x[0]}`:esc(d); };
+const now=new Date(); document.getElementById("bugun").textContent=`${now.getDate()} ${AYU[now.getMonth()]} ${now.getFullYear()}`;
+async function yukle(){
+  const A=document.getElementById("app");
+  if(!tok){ A.innerHTML=`<div class="e">Geçersiz bağlantı.</div>`; return; }
+  let d=null;
+  try{ const r=await fetch(SB_URL+"/rest/v1/rpc/defterim_paylas_getir",{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json"},body:JSON.stringify({p_token:tok})}); d=r.ok?await r.json():null; }catch(e){}
+  if(!d){ A.innerHTML=`<div class="e">Bu bağlantının süresi dolmuş ya da bağlantı kapatılmış.<br>Güncel ekstre için işletmeyle iletişime geçin.</div>`; return; }
+  const P=v=>{ try{ return new Intl.NumberFormat("tr-TR",{style:"currency",currency:d.para||"TRY"}).format(+v||0); }catch(e){ return (+v||0).toFixed(2)+" "+(d.para||""); } };
+  const F=d.firma||{}, b=+d.bakiye||0;
+  document.title=`${d.cari&&d.cari.ad||""} hesap ekstresi | Defterim`;
+  document.getElementById("fad").textContent=`${F.ad||""} hesap ekstresi`; document.getElementById("cad").textContent=d.cari&&d.cari.ad||"";
+  const g=new Date(d.guncelleme); const son=`${g.getDate()} ${AYU[g.getMonth()]} ${String(g.getHours()).padStart(2,"0")}:${String(g.getMinutes()).padStart(2,"0")}`;
+  const satir=(d.satir||[]).slice().reverse();
+  const rows=satir.map(s=>{ const borc=+s.b>0, tur=borc?"Borçlandırma":(s.y||"Tahsilat");
+    const vChip=borc&&s.vd?`<span class="v">Vade ${kt(s.vd)}</span>`:(borc&&s.v?`<span class="v">${esc(s.v)}</span>`:"");
+    return `<div class="row"><div class="d">${kt(s.t)}</div><div><div class="t">${tur}</div>${s.a?`<div class="s">${esc(s.a)}</div>`:""}${vChip}</div>
+     <div class="r"><b class="${borc?"red":"grn"}">${borc?"+":"−"}${P(borc?s.b:s.c)}</b><div>Bakiye ${P(s.k)}</div></div></div>`; }).join("");
+  A.innerHTML=`<div class="hd"><div class="l">Güncel bakiye</div><div class="bk"><div class="amt ${b>0.009?"red":b<-0.009?"grn":""}">${P(Math.abs(b))}</div><span class="pill ${b>0.009?"p-bad":b<-0.009?"p-ok":"p-n"}">${b>0.009?"Borçlu":b<-0.009?"Alacaklı":"Hesap kapalı"}</span></div>
+   <div class="live"><b>● Canlı</b>Her açılışta güncel bakiye gösterilir. Son kayıt ${son}</div>
+   ${d.vade&&(d.vade.gec>0||(d.faiz&&d.faiz.top>0))?`<div class="gec"><div><span>Vadesi geçen tutar${d.vade.maxGec?` <small>(en eskisi ${d.vade.maxGec} gün)</small>`:""}</span><b class="red">${P(d.vade.gec)}</b></div>
+     ${d.faiz&&d.faiz.top>0?`<div><span>Gecikme farkı (${d.faiz.tip==="ay"?"aylık":"günlük"} %${esc(d.faiz.oran)})</span><b class="red">${P(d.faiz.top)}</b></div><div><b>Gecikme farkı dahil bakiye</b><b class="red">${P(Math.max(0,b)+d.faiz.top)}</b></div>`:""}</div>`:""}</div>
+   ${rows||`<div class="e">Henüz hareket yok.</div>`}${d.devir?`<div class="row"><div class="d"></div><div><div class="t">Devir</div></div><div class="r"><b>${P(d.devir)}</b></div></div>`:""}`;
+  const bit=d.suresiz?"":` Bu bağlantı ${kt(d.bitis)} tarihine kadar geçerlidir.`;
+  document.getElementById("alt").innerHTML=`${F.iban||F.tel?`<div class="iban">${F.iban?`<span>Ödeme için IBAN: <b>${esc(F.iban)}</b></span>`:""}${F.tel?`<a href="tel:${esc(F.tel)}" style="color:#4338ca">📞 ${esc(F.tel)}</a>`:""}</div>`:""}
+   <div class="note">Bu ekstre işletmenin kendi kayıtlarından hazırlanmıştır ve resmî belge değildir. Sorularınız ve kişisel verilerinizle ilgili talepleriniz için işletmeye başvurun.${bit}</div>
+   <div class="promo"><h3>Siz de hesaplarınızı Defterim ile tutun</h3><p>Cari, fatura, tahsilat ve taksit takibi cebinizde</p><a href="https://play.google.com/store/apps/details?id=com.defterim.onmuhasebe">▶ Google Play</a></div>
+   <div class="ft"><a href="https://play.google.com/store/apps/details?id=com.defterim.onmuhasebe">Uygulama</a><a href="mailto:hawfss1242@gmail.com">Destek</a></div>`;
+}
+yukle(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) yukle(); });
+</script></body></html>
