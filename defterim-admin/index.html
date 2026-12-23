@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Defterim · Yönetim Paneli</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#110d1f;color:#efeaff}
+a{color:#c4b5fd}.w{max-width:1180px;margin:0 auto;padding:18px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.top h1{margin:0;font-size:20px}.m{color:#a39cc4}
+.card{background:#1d1832;border-radius:18px;padding:16px;margin-top:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:14px}
+.st{background:#1d1832;border-radius:16px;padding:14px}.st small{color:#a39cc4}.st b{display:block;font-size:26px;margin-top:4px}
+input,select{background:#27203f;border:1px solid #3b3360;color:#efeaff;border-radius:10px;padding:10px 12px;font-size:14px}
+button{background:#7c5cff;color:#fff;border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer}button.s{background:#27203f;color:#e9e3ff}button.r{background:#3b1530;color:#fda4af}
+table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;color:#a39cc4;font-weight:600;padding:8px 6px;border-bottom:1px solid #2f2850;white-space:nowrap;cursor:pointer}td{padding:8px 6px;border-bottom:1px solid #2f2850;vertical-align:top}
+.tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11.5px;font-weight:700}.ok{background:#123d2e;color:#6ee7b7}.in{background:#2e2558;color:#c4b5fd}.no{background:#2a2440;color:#a39cc4}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.login{max-width:380px;margin:12vh auto}.login input{width:100%;margin-top:8px}
+.err{color:#fda4af;margin-top:8px;font-size:13px}.tw{overflow-x:auto}
+</style></head><body><div class="w" id="app"></div>
+<script>
+const SB_URL="https://jrvmltnuzorstnfqukdt.supabase.co", SB_KEY="sb_publishable_96Bq_Y4mqLkbm3H_tPZL2w_cXTBQILo";
+const $=s=>document.querySelector(s), esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let S=null; try{ S=JSON.parse(sessionStorage.getItem("dadm")||"null"); }catch(e){}
+let D=null, q="", sirala="son";
+const tr=d=>d?new Date(d).toLocaleString("tr-TR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}):"-";
+const gun=d=>d?Math.floor((Date.now()-new Date(d))/864e5):9999;
+async function api(path,body,method){ const h={apikey:SB_KEY,"Content-Type":"application/json",Authorization:"Bearer "+(S?S.access_token:SB_KEY)};
+  const r=await fetch(SB_URL+path,{method:method||"POST",headers:h,body:body?JSON.stringify(body):undefined}); let j=null; try{ j=await r.json(); }catch(e){} return {ok:r.ok,status:r.status,data:j}; }
+async function yenile(){ if(!S||!S.refresh_token) return false; const r=await api("/auth/v1/token?grant_type=refresh_token",{refresh_token:S.refresh_token}); if(r.ok){ S=r.data; sessionStorage.setItem("dadm",JSON.stringify(S)); return true; } return false; }
+function girisEkrani(m){ $("#app").innerHTML=`<div class="login card"><h1 style="margin:0 0 4px">📒 Defterim Yönetim</h1><div class="m">Yönetici hesabınızla giriş yapın.</div>
+  <input id="em" type="email" placeholder="E-posta" autocomplete="username"><input id="pw" type="password" placeholder="Şifre" autocomplete="current-password">
+  <button style="width:100%;margin-top:12px" onclick="giris()">Giriş yap</button><div class="err">${esc(m||"")}</div></div>`; }
+async function giris(){ const r=await api("/auth/v1/token?grant_type=password",{email:$("#em").value.trim(),password:$("#pw").value});
+  if(!r.ok){ girisEkrani("Giriş başarısız: e-posta veya şifre hatalı."); return; } S=r.data; sessionStorage.setItem("dadm",JSON.stringify(S)); yukle(); }
+function cikis(){ S=null; sessionStorage.removeItem("dadm"); girisEkrani(); }
+async function yukle(){ if(!S) return girisEkrani();
+  let r=await api("/rest/v1/rpc/defterim_admin_ozet",{}); if(r.status===401&&await yenile()) r=await api("/rest/v1/rpc/defterim_admin_ozet",{});
+  if(!r.ok){ const m=(r.data&&r.data.message)||""; if(/YETKI_YOK/.test(m)){ S=null; sessionStorage.removeItem("dadm"); return girisEkrani("Bu hesabın yönetici yetkisi yok."); } return girisEkrani("Oturum süresi doldu, tekrar giriş yapın."); }
+  D=r.data; ciz(); }
+function ciz(){ const U=D.kullanicilar||[]; const P=D.pro||[];
+  const aktif7=U.filter(u=>gun(u.son)<=7).length, aktif30=U.filter(u=>gun(u.son)<=30).length;
+  const playPro=U.filter(u=>u.play_pro).length, hesPro=P.filter(p=>!p.bitis||new Date(p.bitis)>new Date()).length;
+  const yedek=U.filter(u=>u.yedek).length, fat=U.reduce((a,u)=>a+(+u.fatura||0),0), cari=U.reduce((a,u)=>a+(+u.cari||0),0);
+  let L=U.filter(u=>!q||(u.email||"").toLowerCase().includes(q));
+  const ky={son:u=>-(new Date(u.son||0)),kayit:u=>-(new Date(u.kayit||0)),fatura:u=>-(+u.fatura||0),cari:u=>-(+u.cari||0)}[sirala]||(u=>0);
+  L=L.slice().sort((a,b)=>ky(a)-ky(b));
+  $("#app").innerHTML=`<div class="top"><div><h1>📒 Defterim Yönetim Paneli</h1><div class="m">${esc(S.user&&S.user.email)} · Son güncelleme ${tr(D.zaman)}</div></div>
+   <div class="row"><button class="s" onclick="yukle()">↻ Yenile</button><button class="s" onclick="csv()">⬇ CSV</button><button class="r" onclick="cikis()">Çıkış</button></div></div>
+  <div class="grid">
+   <div class="st"><small>Kayıtlı kullanıcı</small><b>${U.length}</b></div><div class="st"><small>Son 7 gün aktif</small><b>${aktif7}</b></div><div class="st"><small>Son 30 gün aktif</small><b>${aktif30}</b></div>
+   <div class="st"><small>Play Pro abone</small><b>${playPro}</b></div><div class="st"><small>Hesaba tanımlı Pro</small><b>${hesPro}</b></div><div class="st"><small>Bulut yedeği olan</small><b>${yedek}</b></div>
+   <div class="st"><small>Aktif canlı link</small><b>${D.linkler||0}</b></div><div class="st"><small>Toplam fatura / cari</small><b>${fat} / ${cari}</b></div></div>
+  <div class="card"><h3 style="margin:0 0 10px">⭐ Pro ver / geri al</h3>
+   <div class="row"><input id="pe" type="email" placeholder="kullanici@eposta.com" style="flex:1;min-width:220px"><select id="pg"><option value="0">Süresiz</option><option value="7">7 gün</option><option value="30">30 gün</option><option value="90">3 ay</option><option value="365">1 yıl</option></select>
+   <input id="pn" placeholder="Not (isteğe bağlı)" style="flex:1;min-width:160px"><button onclick="proVer()">Pro ver</button></div>
+   <div class="m" style="font-size:12.5px;margin-top:6px">Kullanıcı Defterim'de bu e-postayla giriş yaptığında Pro otomatik açılır; Play aboneliği gerekmez.</div>
+   <div class="tw" style="margin-top:10px"><table><tr><th>E-posta</th><th>Bitiş</th><th>Not</th><th>Ekleyen</th><th></th></tr>
+   ${P.map(p=>`<tr><td>${esc(p.email)}</td><td>${p.bitis?tr(p.bitis):'<span class="tag ok">Süresiz</span>'}</td><td>${esc(p.notlar||"")}</td><td class="m">${esc(p.ekleyen||"")}</td><td><button class="r" data-e="${esc(p.email)}" onclick="proAl(this.dataset.e)">Geri al</button></td></tr>`).join("")||'<tr><td colspan="5" class="m">Kayıt yok.</td></tr>'}</table></div></div>
+  <div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">👥 Kullanıcılar <span class="m">${L.length}</span></h3><input placeholder="E-posta ara" value="${esc(q)}" oninput="q=this.value.toLowerCase();ciz();this.focus();this.setSelectionRange(this.value.length,this.value.length)" style="min-width:220px"></div>
+   <div class="tw" style="margin-top:10px"><table><tr><th>E-posta</th><th onclick="sirala='kayit';ciz()">Kayıt ⇅</th><th onclick="sirala='son';ciz()">Son kullanım ⇅</th><th>Sürüm</th><th>Pro</th><th onclick="sirala='cari';ciz()">Cari ⇅</th><th onclick="sirala='fatura';ciz()">Fatura ⇅</th><th>Hareket</th><th>Bulut yedeği</th><th>Link</th><th></th></tr>
+   ${L.map(u=>`<tr><td>${esc(u.email)}${u.dil?` <span class="m">${esc(u.dil)}</span>`:""}</td><td>${tr(u.kayit)}</td><td>${tr(u.son)}${gun(u.son)<=1?' <span class="tag ok">bugün</span>':""}</td><td>${esc(u.surum||"-")}</td>
+     <td>${u.play_pro?'<span class="tag ok">Play</span> ':""}${u.hesap_pro?'<span class="tag in">Hesap</span>':""}${!u.play_pro&&!u.hesap_pro?'<span class="tag no">Ücretsiz</span>':""}</td>
+     <td>${u.cari??"-"}</td><td>${u.fatura??"-"}</td><td>${u.hareket??"-"}</td><td>${u.yedek?tr(u.yedek)+` <span class="m">${u.yedek_kb} KB</span>`:"-"}</td><td>${u.link||0}</td>
+     <td>${u.hesap_pro?`<button class="r" data-e="${esc(u.email)}" onclick="proAl(this.dataset.e)">Pro al</button>`:`<button class="s" data-e="${esc(u.email)}" onclick="$('#pe').value=this.dataset.e;$('#pe').scrollIntoView({behavior:'smooth'})">Pro ver</button>`}</td></tr>`).join("")||'<tr><td colspan="11" class="m">Henüz kullanıcı yok. Kullanıcılar uygulamada giriş yaptıkça burada görünür.</td></tr>'}</table></div></div>
+  <div class="m" style="font-size:12px;text-align:center;margin:18px 0">Kullanım bilgileri (cari, fatura sayısı, sürüm) uygulamaya bulut hesabıyla giriş yapan kullanıcılardan gelir. Müşteri ve fatura içerikleri burada gösterilmez.</div>`; }
+async function proVer(){ const e=$("#pe").value.trim(); if(!e){ alert("E-posta girin"); return; } const r=await api("/rest/v1/rpc/defterim_admin_pro_ver",{p_email:e,p_gun:+$("#pg").value,p_not:$("#pn").value});
+  if(!r.ok){ alert("Olmadı: "+((r.data&&r.data.message)||r.status)); return; } yukle(); }
+async function proAl(e){ if(!confirm(e+" için Pro geri alınsın mı?")) return; const r=await api("/rest/v1/rpc/defterim_admin_pro_al",{p_email:e}); if(!r.ok){ alert("Olmadı"); return; } yukle(); }
+function csv(){ const U=D.kullanicilar||[]; const k=["email","kayit","son","surum","dil","play_pro","cari","fatura","hareket","yedek","link"];
+  const t=[k.join(";")].concat(U.map(u=>k.map(x=>String(u[x]??"").replace(/;/g,",")).join(";"))).join("\n");
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob(["\ufeff"+t],{type:"text/csv"})); a.download="defterim-kullanicilar.csv"; a.click(); }
+yukle(); setInterval(()=>{ if(S&&D&&!document.hidden) yukle(); },120000);
+</script></body></html>
