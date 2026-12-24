@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hesap – Şifre yenile</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#1e1b4b,#0f172a);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#e5e7eb;padding:20px}
+.c{width:100%;max-width:380px;background:#111827;border:1px solid #273244;border-radius:18px;padding:26px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+h1{font-size:22px;margin:0 0 6px}p{color:#9ca3af;font-size:14px;line-height:1.5;margin:0 0 18px}
+label{font-size:13px;color:#cbd5e1;display:block;margin:12px 0 6px}
+input{width:100%;padding:12px 14px;border-radius:10px;border:1px solid #334155;background:#0b1220;color:#fff;font-size:16px}
+button{width:100%;margin-top:18px;padding:13px;border:0;border-radius:10px;background:#7c3aed;color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+button:disabled{opacity:.6}.m{margin-top:14px;font-size:14px;min-height:20px}.ok{color:#4ade80}.er{color:#f87171}
+.big{font-size:44px;text-align:center;margin-bottom:8px}
+</style></head><body><div class="c" id="c"><div class="big">🔐</div><h1>Yükleniyor…</h1></div>
+<script>
+const SB='https://jrvmltnuzorstnfqukdt.supabase.co', KEY='sb_publishable_96Bq_Y4mqLkbm3H_tPZL2w_cXTBQILo';
+const c=document.getElementById('c');
+const h=new URLSearchParams(location.hash.slice(1)), q=new URLSearchParams(location.search);
+const get=k=>h.get(k)||q.get(k);
+const err=get('error_description')||get('error');
+let tok=get('access_token'); const type=get('type');
+function show(icon,title,text){c.innerHTML='<div class="big">'+icon+'</div><h1>'+title+'</h1><p>'+text+'</p>';}
+function form(){
+ c.innerHTML='<div class="big">🔐</div><h1>Yeni şifre belirle</h1><p>Hesabın için yeni bir şifre gir (en az 6 karakter). Kaydettikten sonra oyuna veya uygulamaya bu şifreyle giriş yapabilirsin.</p>'+
+ '<label>Yeni şifre</label><input id="p1" type="password" autocomplete="new-password"><label>Yeni şifre (tekrar)</label><input id="p2" type="password" autocomplete="new-password">'+
+ '<button id="b">Şifreyi kaydet</button><div class="m" id="m"></div>';
+ document.getElementById('b').onclick=async()=>{
+  const p1=document.getElementById('p1').value,p2=document.getElementById('p2').value,m=document.getElementById('m'),b=document.getElementById('b');
+  if(p1.length<6){m.className='m er';m.textContent='Şifre en az 6 karakter olmalı.';return}
+  if(p1!==p2){m.className='m er';m.textContent='Şifreler aynı değil.';return}
+  b.disabled=true;m.className='m';m.textContent='Kaydediliyor…';
+  try{const r=await fetch(SB+'/auth/v1/user',{method:'PUT',headers:{apikey:KEY,Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({password:p1})});
+   const j=await r.json().catch(()=>({}));
+   if(r.ok){history.replaceState(null,'',location.pathname);show('✅','Şifren değişti','Artık oyuna veya uygulamaya yeni şifrenle giriş yapabilirsin. Bu sayfayı kapatabilirsin.');}
+   else{b.disabled=false;m.className='m er';m.textContent=(j.msg||j.error_description||j.message||'Kaydedilemedi')+(j.error_code==='same_password'?' (eski şifreyle aynı olamaz)':'');}
+  }catch(e){b.disabled=false;m.className='m er';m.textContent='Bağlantı hatası, tekrar dene.';}
+ };
+}
+(async()=>{
+ if(err){show('⚠️','Link geçersiz','Bu linkin süresi dolmuş veya daha önce kullanılmış. Oyundaki/uygulamadaki "Şifremi unuttum" ile yeni bir link iste.');return}
+ if(!tok&&q.get('code')){show('⚠️','Link bu cihazda açılamadı','Lütfen "Şifremi unuttum" ile yeni bir link isteyip maildeki linke aynı telefondan dokun.');return}
+ if(!tok){show('🔐','Hesap','Bu sayfa şifre yenileme ve e-posta onay linkleri içindir.');return}
+ if(type==='signup'||type==='email'||type==='invite'||type==='magiclink'){history.replaceState(null,'',location.pathname);show('✅','E-posta onaylandı','Hesabın etkinleştirildi. Uygulamaya veya oyuna dönüp giriş yapabilirsin.');return}
+ form();
+})();
+</script></body></html>
